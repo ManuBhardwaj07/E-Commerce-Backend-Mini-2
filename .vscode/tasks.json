@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compile Java Backend",
+      "type": "shell",
+      "command": "javac",
+      "args": [
+        "-d",
+        "out",
+        "src/com/ecommerce/backend/*.java",
+        "src/com/ecommerce/backend/model/*.java",
+        "src/com/ecommerce/backend/util/*.java"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$javac"
+      ]
+    },
+    {
+      "label": "Run Java Backend",
+      "type": "shell",
+      "command": "java",
+      "args": [
+        "-cp",
+        "out",
+        "com.ecommerce.backend.ECommerceServer"
+      ],
+      "group": "none",
+      "dependsOn": ["Compile Java Backend"]
+    }
+  ]
+}

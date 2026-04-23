@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛒 Pop-Up E-Commerce Mega Store</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a0033 0%, #330066 25%, #000033 50%, #1a0033 75%, #330066 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #eef2ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 16px 24px;
+      background: rgba(10, 10, 30, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid #5f44ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 32px rgba(95, 68, 255, 0.2);
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cart-badge {
+      background: linear-gradient(135deg, #ff006e, #8338ec);
+      color: white;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 45px;
+      text-align: center;
+      box-shadow: 0 8px 16px rgba(255, 0, 110, 0.3);
+    }
+
+    .hero {
+      padding: 48px 24px;
+      text-align: center;
+      background: linear-gradient(140deg, rgba(131, 56, 236, 0.4), rgba(58, 134, 255, 0.4));
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+      border-bottom: 2px solid rgba(95, 68, 255, 0.5);
+    }
+
+    .hero h2 {
+      font-size: 2.8rem;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      margin: 12px auto 0;
+      max-width: 760px;
+      font-size: 1.1rem;
+      opacity: 0.9;
+      line-height: 1.7;
+    }
+
+    .section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+      color: #ff006e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(131, 56, 236, 0.15), rgba(58, 134, 255, 0.1));
+      border: 2px solid rgba(95, 68, 255, 0.3);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(255, 0, 110, 0.6);
+      box-shadow: 0 30px 60px rgba(255, 0, 110, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent, rgba(255, 0, 110, 0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      transform: translateX(100%);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.4rem;
+    }
+
+    .card p {
+      margin: 8px 0;
+      line-height: 1.6;
+      opacity: 0.88;
+      font-size: 0.95rem;
+    }
+
+    .price {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffb703;
+      margin: 12px 0;
+    }
+
+    .stock {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-bottom: 16px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .qty-btn {
+      background: rgba(95, 68, 255, 0.5);
+      border: 1px solid rgba(95, 68, 255, 0.8);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background: rgba(95, 68, 255, 0.8);
+      transform: scale(1.1);
+    }
+
+    .qty-btn:active {
+      transform: scale(0.95);
+    }
+
+    .qty-input {
+      width: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(95, 68, 255, 0.6);
+      color: white;
+      text-align: center;
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff006e, #8338ec);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(255, 0, 110, 0.4);
+    }
+
+    .button:active {
+      transform: translateY(0);
+    }
+
+    .checkout-btn {
+      background: linear-gradient(135deg, #06ffa5, #00d084);
+    }
+
+    .popup {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: linear-gradient(135deg, rgba(11, 19, 69, 0.95), rgba(51, 0, 102, 0.9));
+      border: 2px solid #ff006e;
+      border-radius: 16px;
+      padding: 20px 24px;
+      min-width: 300px;
+      max-width: 400px;
+      box-shadow: 0 25px 60px rgba(255, 0, 110, 0.3);
+      opacity: 0;
+      transform: translateY(-20px) scale(0.8);
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      animation-duration: 0.35s;
+    }
+
+    .popup.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      animation: popupBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popupBounce {
+      0% { transform: translateY(-20px) scale(0.8); }
+      50% { transform: translateY(5px) scale(1.05); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .popup.success {
+      border-color: #06ffa5;
+    }
+
+    .popup.error {
+      border-color: #ff006e;
+    }
+
+    .status-card {
+      background: linear-gradient(135deg, rgba(6, 255, 165, 0.1), rgba(0, 208, 132, 0.05));
+      border: 2px solid rgba(6, 255, 165, 0.3);
+    }
+
+    .status-card:hover {
+      border-color: rgba(6, 255, 165, 0.6);
+    }
+
+    .status-card h3 {
+      color: #06ffa5;
+    }
+
+    .status-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .status-list li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .status-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #06ffa5;
+      font-weight: bold;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      opacity: 0.7;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: #97a9ff;
+      border-top: 2px solid rgba(95, 68, 255, 0.3);
+      margin-top: 40px;
+    }
+
+    .glow {
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 10px rgba(255, 0, 110, 0.5); }
+      50% { text-shadow: 0 0 20px rgba(255, 0, 110, 0.8); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎮 TechStore Pro</h1>
+    <div class="cart-badge">
+      🛒 <span id="cartCount">0</span>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h2>Welcome to the Ultimate Tech Marketplace! 🚀</h2>
+    <p>Discover premium tech gadgets with instant checkout. Add items to your cart and place orders with real-time pop-up notifications.</p>
+  </section>
+
+  <section class="section">
+    <h3 class="section-title">🔥 Featured Products</h3>
+    <div class="grid" id="products"></div>
+  </section>
+
+  <section class="section">
+    <h3 class="section-title">📊 Your Status</h3>
+    <div class="grid" id="statusCards"></div>
+  </section>
+
+  <div id="popup" class="popup"></div>
+
+  <div class="footer">
+    🎉 Add items to your cart → Click checkout → See pop-ups dance! ✨
+  </div>
+
+  <script>
+    const popup = document.getElementById('popup');
+
+    function showPopup(message, isError = false) {
+      popup.textContent = message;
+      popup.className = 'popup show ' + (isError ? 'error' : 'success');
+      clearTimeout(popup.hideTimeout);
+      popup.hideTimeout = setTimeout(() => popup.classList.remove('show'), 2800);
+    }
+
+    const quantityStates = {};
+
+    async function fetchJson(url, options) {
+      const response = await fetch(url, options);
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        return { error: text };
+      }
+    }
+
+    async function loadProducts() {
+      const products = await fetchJson('/products');
+      const grid = document.getElementById('products');
+      grid.innerHTML = '';
+      if (products.error) {
+        showPopup('❌ Unable to load products', true);
+        return;
+      }
+      products.forEach(product => {
+        if (!quantityStates[product.id]) quantityStates[product.id] = 1;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = '<h3>' + product.name + '</h3>'
+          + '<p>' + product.description + '</p>'
+          + '<div class="price">$' + product.price.toFixed(2) + '</div>'
+          + '<div class="stock">Stock: ' + product.stock + ' units</div>';
+
+        const qtyControl = document.createElement('div');
+        qtyControl.className = 'quantity-control';
+        
+        const minusBtn = document.createElement('button');
+        minusBtn.className = 'qty-btn';
+        minusBtn.type = 'button';
+        minusBtn.textContent = '−';
+        minusBtn.setAttribute('data-product-id', product.id);
+        minusBtn.setAttribute('data-action', 'minus');
+        
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'qty-input';
+        qtyInput.value = '1';
+        qtyInput.min = '1';
+        qtyInput.max = product.stock;
+        qtyInput.setAttribute('data-product-id', product.id);
+        
+        const plusBtn = document.createElement('button');
+        plusBtn.className = 'qty-btn';
+        plusBtn.type = 'button';
+        plusBtn.textContent = '+';
+        plusBtn.setAttribute('data-product-id', product.id);
+        plusBtn.setAttribute('data-action', 'plus');
+        
+        qtyControl.appendChild(minusBtn);
+        qtyControl.appendChild(qtyInput);
+        qtyControl.appendChild(plusBtn);
+        
+        minusBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          let val = parseInt(qtyInput.value) - 1;
+          if (val < 1) val = 1;
+          qtyInput.value = val;
+          quantityStates[product.id] = val;
+        });
+
+        plusBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          let val = parseInt(qtyInput.value) + 1;
+          if (val > product.stock) val = product.stock;
+          qtyInput.value = val;
+          quantityStates[product.id] = val;
+        });
+
+        qtyInput.addEventListener('change', function() {
+          let val = parseInt(qtyInput.value);
+          if (isNaN(val) || val < 1) val = 1;
+          if (val > product.stock) val = product.stock;
+          qtyInput.value = val;
+          quantityStates[product.id] = val;
+        });
+
+        card.appendChild(qtyControl);
+
+        const button = document.createElement('button');
+        button.className = 'button';
+        button.type = 'button';
+        button.textContent = '🛒 Add to Cart';
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const qty = parseInt(qtyInput.value);
+          if (qty < 1) {
+            showPopup('❌ Please select a valid quantity', true);
+            return;
+          }
+          addToCart(product.id, qty);
+        });
+
+        card.appendChild(button);
+        grid.appendChild(card);
+      });
+      updateStatus();
+    }
+
+    async function addToCart(productId, quantity) {
+      const result = await fetchJson('/cart/add?productId=' + productId + '&quantity=' + quantity, { method: 'POST' });
+      if (result.error) {
+        showPopup('❌ ' + result.error, true);
+        return;
+      }
+      showPopup('✅ Added ' + quantity + ' item(s) to cart!');
+      updateStatus();
+    }
+
+    async function placeOrder() {
+      const result = await fetchJson('/order', { method: 'POST' });
+      if (result.error) {
+        showPopup('❌ ' + result.error, true);
+        return;
+      }
+      showPopup('🎉 Order placed! Total: $' + result.total.toFixed(2));
+      updateStatus();
+    }
+
+    async function updateStatus() {
+      const [cart, orders] = await Promise.all([fetchJson('/cart'), fetchJson('/orders')]);
+      const status = document.getElementById('statusCards');
+      status.innerHTML = '';
+      status.appendChild(createStatusCard('🛒 Cart', cart, true));
+      status.appendChild(createStatusCard('📦 Orders', orders, false));
+      
+      const totalItems = Array.isArray(cart) ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
+      document.getElementById('cartCount').textContent = totalItems;
+    }
+
+    function createStatusCard(title, data, showCheckout) {
+      const card = document.createElement('div');
+      card.className = 'card status-card';
+      let html = '<h3>' + title + '</h3>';
+      if (Array.isArray(data) && data.length) {
+        html += '<ul class="status-list">';
+        data.forEach(item => {
+          if (title.includes('Cart')) {
+            html += '<li>' + item.product.name + ' × ' + item.quantity + '</li>';
+          } else {
+            html += '<li>Order #' + item.id + ' ($' + item.total.toFixed(2) + ')</li>';
+          }
+        });
+        html += '</ul>';
+      } else {
+        html += '<div class="empty-state">No items yet</div>';
+      }
+      card.innerHTML = html;
+      
+      if (showCheckout && Array.isArray(data) && data.length) {
+        const checkoutBtn = document.createElement('button');
+        checkoutBtn.className = 'button checkout-btn';
+        checkoutBtn.textContent = '💳 Checkout';
+        checkoutBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          placeOrder();
+        });
+        card.appendChild(checkoutBtn);
+      }
+      return card;
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
